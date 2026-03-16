@@ -31,9 +31,9 @@ venv/
 env/
 ENV/
 
-# Database
-db.sqlite3
-*.sqlite3
+# Database allowed
+# db.sqlite3
+# *.sqlite3
 
 # Docker
 .dockerignore
