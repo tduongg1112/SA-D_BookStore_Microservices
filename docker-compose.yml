@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  staff-service:
+    build: ./staff-service
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./staff-service:/code
+
+  manager-service:
+    build: ./manager-service
+    ports:
+      - "8002:8000"
+    volumes:
+      - ./manager-service:/code
+
+  customer-service:
+    build: ./customer-service
+    ports:
+      - "8003:8000"
+    volumes:
+      - ./customer-service:/code
+
+  catalog-service:
+    build: ./catalog-service
+    ports:
+      - "8004:8000"
+    volumes:
+      - ./catalog-service:/code
+
+  book-service:
+    build: ./book-service
+    ports:
+      - "8005:8000"
+    volumes:
+      - ./book-service:/code
+
+  cart-service:
+    build: ./cart-service
+    ports:
+      - "8006:8000"
+    volumes:
+      - ./cart-service:/code
+
+  order-service:
+    build: ./order-service
+    ports:
+      - "8007:8000"
+    volumes:
+      - ./order-service:/code
+
+  ship-service:
+    build: ./ship-service
+    ports:
+      - "8008:8000"
+    volumes:
+      - ./ship-service:/code
+
+  pay-service:
+    build: ./pay-service
+    ports:
+      - "8009:8000"
+    volumes:
+      - ./pay-service:/code
+
+  comment-rate-service:
+    build: ./comment-rate-service
+    ports:
+      - "8010:8000"
+    volumes:
+      - ./comment-rate-service:/code
+
+  recommender-ai-service:
+    build: ./recommender-ai-service
+    ports:
+      - "8011:8000"
+    volumes:
+      - ./recommender-ai-service:/code
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api-gateway:/code
+
+networks:
+  default:
+    name: bookstore_network

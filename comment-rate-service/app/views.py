@@ -1,0 +1,25 @@
+from rest_framework import serializers
+from .models import Review
+from rest_framework.views import APIView
+from rest_framework.response import Response
+
+class ReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = '__all__'
+
+class ReviewListCreate(APIView):
+    def get(self, request):
+        book_id = request.query_params.get('book_id')
+        if book_id:
+            reviews = Review.objects.filter(book_id=book_id)
+        else:
+            reviews = Review.objects.all()
+        return Response(ReviewSerializer(reviews, many=True).data)
+
+    def post(self, request):
+        serializer = ReviewSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=201)
+        return Response(serializer.errors, status=400)

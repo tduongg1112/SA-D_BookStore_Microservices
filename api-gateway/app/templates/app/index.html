@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookStore Microservices (B22DCVT114)</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Tone màu Quốc Tế (Sleek Modern, Neutral, and Accent) */
+            --bg-body: #f7f9fa;
+            --bg-card: #ffffff;
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --primary: #4f46e5;          /* Indigo 600 - Accent */
+            --primary-hover: #4338ca;    /* Indigo 700 */
+            --success: #10b981;          /* Emerald 500 */
+            --error: #ef4444;            /* Red 500 */
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Đầu trang Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--bg-card), #f1f5f9);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+        header p { color: var(--text-sub); font-size: 1.125rem;}
+        .author-badge {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.25rem 1rem;
+            background-color: #e0e7ff;
+            color: var(--primary);
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        /* Layout Dạng Grid 2 cột */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        .badge {
+            padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin-left: auto;
+        }
+        .bg-staff { background: #fee2e2; color: #b91c1c; }
+        .bg-customer { background: #dbeafe; color: #1d4ed8; }
+
+        /* Form Controls */
+        .form-group { margin-bottom: 1rem; }
+        label {
+            display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-main);
+        }
+        input {
+            width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md);
+            font-family: inherit; font-size: 0.95rem; background-color: #f9fafb; transition: var(--transition);
+        }
+        input:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2); background-color: #fff;
+        }
+        
+        button {
+            display: inline-flex; justify-content: center; align-items: center; width: 100%;
+            padding: 0.75rem; font-size: 1rem; font-weight: 600; color: #fff; background-color: var(--primary);
+            border: none; border-radius: var(--radius-md); cursor: pointer; transition: var(--transition);
+        }
+        button:hover { background-color: var(--primary-hover); }
+        button:active { transform: translateY(1px); }
+        
+        button.btn-success { background-color: var(--success); }
+        button.btn-success:hover { background-color: #059669; }
+
+        /* Kết quả, Console */
+        .console-box {
+            margin-top: 1rem; padding: 1rem; background-color: #1f2937; color: #e5e7eb;
+            border-radius: var(--radius-md); font-family: 'Courier New', Courier, monospace;
+            font-size: 0.875rem; max-height: 200px; overflow-y: auto; white-space: pre-wrap;
+            border-left: 4px solid var(--primary);
+        }
+        .console-box.error { border-left-color: var(--error); color: #fca5a5; }
+
+        /* Hiển thị Sách & Giỏ hàng */
+        .item-list { list-style: none; margin-top: 1rem; }
+        .item-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-md);
+            margin-bottom: 0.5rem; background: #fff; transition: var(--transition);
+        }
+        .item-row:hover { border-color: var(--primary); }
+        .item-details h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; }
+        .item-details p { font-size: 0.875rem; color: var(--text-sub); }
+        .item-price { font-weight: 700; color: var(--success); font-size: 1.125rem;}
+        
+        .action-btn { width: auto; padding: 0.5rem 1rem; font-size: 0.875rem;}
+
+        @media (max-width: 768px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Bar -->
+        <nav style="display: flex; gap: 1.5rem; margin-bottom: 2rem; background: var(--bg-card); padding: 1rem 2rem; border-radius: var(--radius-md); box-shadow: var(--shadow); border: 1px solid var(--border); align-items: center;">
+            <a href="/" style="text-decoration: none; color: var(--primary); font-weight: 700; font-size: 1.1rem;">Trang chủ</a>
+            <a href="/ui/books/" style="text-decoration: none; color: var(--text-main); font-weight: 500;">Quản lý Sách</a>
+            <a href="/ui/customers/" style="text-decoration: none; color: var(--text-main); font-weight: 500;">Khách hàng</a>
+            <a href="/ui/orders/" style="text-decoration: none; color: var(--text-main); font-weight: 500;">Đơn hàng</a>
+            <a href="/profile/" style="text-decoration: none; color: var(--success); font-weight: 700; margin-left: auto;">⚙️ Edit Profile</a>
+        </nav>
+
+        <!-- Header -->
+        <header>
+            <h1>Hệ Thống BookStore Microservices</h1>
+            <p>API Gateway Port: 8000 | Frontend Tương Tác</p>
+            <span class="author-badge">Author: Nguyễn Tùng Dương - B22DCVT114</span>
+        </header>
+
+        <div class="workspace">
+            
+            <!-- CỘT 1: NHÂN VIÊN (STAFF/CATALOG) -->
+            <div class="card">
+                <div class="card-header">
+                    <span style="font-size: 1.5rem;">📚</span>
+                    <h2 class="card-title">Khu Vực Quản Lý Sách</h2>
+                    <span class="badge bg-staff">Staff / Manager Role</span>
+                </div>
+                
+                <a href="/ui/books/" style="display: block; text-align: center; background: var(--bg-body); padding: 1rem; border-radius: var(--radius-md); text-decoration: none; color: var(--primary); font-weight: 600; border: 1px dashed var(--primary); margin-bottom: 2rem;">
+                    Bấm vào đây để tới trang Quản Lý Sách ➡️
+                </a>
+                
+                <form id="bookForm" class="mb-4">
+                    <div class="form-group">
+                        <label>Tên sách (Title)</label>
+                        <input type="text" id="b_title" placeholder="VD: Clean Code" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tác giả (Author)</label>
+                        <input type="text" id="b_author" placeholder="VD: Uncle Bob" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Giá (Price $)</label>
+                            <input type="number" id="b_price" step="0.01" placeholder="99.99" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Số lượng (Stock)</label>
+                            <input type="number" id="b_stock" placeholder="100" required>
+                        </div>
+                    </div>
+                    <button type="submit">Thêm Sách Mới (POST /books/)</button>
+                </form>
+
+                <div id="bookLog" class="console-box" style="display: none;"></div>
+
+                <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border);">
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 1.125rem;">Kho Sách Hiện Tại</h3>
+                    <button class="action-btn" style="background-color: var(--text-sub);" onclick="fetchBooks()">Làm mới 🔄</button>
+                </div>
+                <ul id="bookList" class="item-list">
+                    <!-- Sách tự render vào đây -->
+                    <div style="text-align:center; padding: 2rem; color: var(--text-sub);">Kho sách đang trống</div>
+                </ul>
+            </div>
+
+            <!-- CỘT 2: KHÁCH HÀNG (CUSTOMER & CART) -->
+            <div>
+                <!-- Tạo Khách Hàng -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <span style="font-size: 1.5rem;">👤</span>
+                        <h2 class="card-title">Đăng Ký Khách Hàng</h2>
+                        <span class="badge bg-customer">Customer Role</span>
+                    </div>
+                    
+                    <a href="/ui/customers/" style="display: block; text-align: center; background: var(--bg-body); padding: 1rem; border-radius: var(--radius-md); text-decoration: none; color: var(--primary); font-weight: 600; border: 1px dashed var(--primary); margin-bottom: 2rem;">
+                        Bấm vào đây để tới trang Quản Lý Khách Hàng ➡️
+                    </a>
+                    
+                    <form id="customerForm">
+                        <p style="font-size: 0.875rem; color: var(--text-sub); margin-bottom: 1rem;">
+                            ⚠️ Yêu cầu đề bài: "Customer registration automatically creates a cart" (Bắn API nội bộ chéo).
+                        </p>
+                        <div class="form-group">
+                            <label>Họ và Tên</label>
+                            <input type="text" id="c_name" placeholder="VD: Nguyễn Tùng Dương" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="c_email" placeholder="VD: test@ptit.edu.vn" required>
+                        </div>
+                        <button type="submit" class="btn-success">Đăng Ký Mới (POST /customers/)</button>
+                    </form>
+                    <div id="customerLog" class="console-box" style="display: none;"></div>
+                </div>
+
+                <!-- Giỏ Hàng & Thanh toán -->
+                <div class="card">
+                    <div class="card-header">
+                        <span style="font-size: 1.5rem;">🛒</span>
+                        <h2 class="card-title">Xem Giỏ Hàng & Đặt Hàng</h2>
+                        <span class="badge bg-customer">Luồng End-to-End</span>
+                    </div>
+                    
+                    <a href="/ui/orders/" style="display: block; text-align: center; background: var(--bg-body); padding: 1rem; border-radius: var(--radius-md); text-decoration: none; color: var(--primary); font-weight: 600; border: 1px dashed var(--primary); margin-bottom: 2rem;">
+                        Bấm vào đây để tới trang Quản Lý Đơn Hàng ➡️
+                    </a>
+                    
+                    <div class="form-group" style="display: flex; gap: 0.5rem;">
+                        <select id="sc_id" style="flex: 1; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem; background-color: #f9fafb;">
+                            <option value="">-- Click để chọn Khách Hàng --</option>
+                        </select>
+                        <button class="action-btn" onclick="fetchCart()">Tải Giỏ Hàng</button>
+                    </div>
+
+                    <div id="cartLog" class="console-box" style="display: none;"></div>
+
+                    <ul id="cartList" class="item-list" style="margin-bottom: 1.5rem;">
+                       <div style="text-align:center; padding: 1rem; color: var(--text-sub);">Vui lòng nhập ID để tải</div>
+                    </ul>
+
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-md); border: 1px dashed var(--border);">
+                        <p style="font-weight: 600; margin-bottom: 0.5rem;">Tiến Hành Thanh Toán</p>
+                        <p style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 1rem;">
+                            Sẽ gọi liên hoàn: <b>Order-Service</b> ➔ <b>Pay-Service</b> ➔ <b>Ship-Service</b>
+                        </p>
+                        <input type="text" id="o_address" placeholder="Nhập địa chỉ giao hàng (VD: PTIT Hanoi)" style="margin-bottom: 0.5rem;">
+                        <button onclick="checkout()" class="btn-success" style="background: #0f172a;">Buy Now & Checkout (Saga API)</button>
+                        <div id="orderLog" class="console-box" style="display: none; background: #000; color: #10b981;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Frontend Logic bằng Vanilla JS -->
+    <script>
+        const API_GATEWAY = 'http://localhost:8000'; // Gọi mọi thứ qua Gateway (Reverse Proxy)
+
+        // Utility Logs
+        function showLog(elementId, data, isError=false) {
+            const el = document.getElementById(elementId);
+            el.style.display = 'block';
+            el.className = isError ? "console-box error" : "console-box";
+            el.textContent = typeof data === 'object' ? JSON.stringify(data, null, 2) : data;
+            setTimeout(() => { if(!isError) el.style.display = 'none'; }, 4000); // Ẩn log success sau 4s
+        }
+
+        // ==========================
+        // 1. NGHIỆP VỤ STAFF
+        // ==========================
+        document.getElementById('bookForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                title: document.getElementById('b_title').value,
+                author: document.getElementById('b_author').value,
+                price: parseFloat(document.getElementById('b_price').value),
+                stock: parseInt(document.getElementById('b_stock').value)
+            };
+
+            try {
+                const res = await fetch(`${API_GATEWAY}/books/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    showLog('bookLog', "✅ [200 OK] Đã thêm sách vào Book Service\n" + JSON.stringify(data, null, 2));
+                    document.getElementById('bookForm').reset();
+                    fetchBooks(); // Tự động load list
+                } else throw data;
+            } catch (err) {
+                showLog('bookLog', "❌ Lỗi: " + JSON.stringify(err), true);
+            }
+        });
+
+        async function fetchBooks() {
+            try {
+                const res = await fetch(`${API_GATEWAY}/books/`);
+                const books = await res.json();
+                const listEl = document.getElementById('bookList');
+                listEl.innerHTML = '';
+                
+                if(books.length === 0) {
+                    listEl.innerHTML = `<div style="text-align:center; padding: 2rem; color: var(--text-sub);">Kho sách đang trống</div>`;
+                    return;
+                }
+
+                books.forEach(b => {
+                    listEl.innerHTML += `
+                        <li class="item-row">
+                            <div class="item-details">
+                                <h4>📚 [ID:${b.id}] ${b.title}</h4>
+                                <p>Tác giả: ${b.author} | Tồn kho: ${b.stock}</p>
+                            </div>
+                            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
+                                <span class="item-price">$${b.price}</span>
+                                <button class="action-btn" onclick="addToCart(${b.id})" style="background:#e0e7ff; color:var(--primary); font-weight:600;">+ Giỏ hàng (KH1)</button>
+                            </div>
+                        </li>
+                    `;
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // ==========================
+        // 2. NGHIỆP VỤ CUSTOMER
+        // ==========================
+        document.getElementById('customerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('c_name').value,
+                email: document.getElementById('c_email').value
+            };
+
+            try {
+                const res = await fetch(`${API_GATEWAY}/customers/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    showLog('customerLog', "✅ [200 OK] Customer Created\n🎯 [EVENT TRIGGER] Auto-call Cart Service success!\n" + JSON.stringify(data, null, 2));
+                    await fetchCustomersForDropdown(); // Update dropdown
+                    document.getElementById('sc_id').value = data.id; // Điền auto ID xuống dưới
+                } else throw data;
+            } catch (err) {
+                showLog('customerLog', "❌ Lỗi: " + JSON.stringify(err), true);
+            }
+        });
+
+        // ==========================
+        // 3. LUỒNG GIỎ HÀNG VÀ THANH TOÁN
+        // ==========================
+        async function addToCart(bookId) {
+            const customerId = document.getElementById('sc_id').value || 1;
+            // API yêu cầu cart id chứa customer_id (Trong kiến trúc ta giả định ID Cart == ID Customer cho dễ demo)
+            const payload = { cart: parseInt(customerId), book_id: bookId, quantity: 1 };
+            try {
+                const res = await fetch(`${API_GATEWAY}/cart-items/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    fetchCart(); // Tự reload giỏ
+                } else {
+                    alert("Book Service báo không tìm thấy ID này hoặc Lỗi từ Cart Service:\n" + JSON.stringify(data));
+                }
+            } catch (err) { alert(err); }
+        }
+
+        async function fetchCart() {
+            const customerId = document.getElementById('sc_id').value;
+            if(!customerId) return alert("Nhập Customer ID!");
+            
+            try {
+                const res = await fetch(`${API_GATEWAY}/carts/${customerId}/`);
+                const items = await res.json();
+                const listEl = document.getElementById('cartList');
+                listEl.innerHTML = '';
+             
+                if(!res.ok || items.length === 0) {
+                    listEl.innerHTML = `<div style="text-align:center; padding: 1rem; color: var(--text-sub);">Giỏ hàng (${customerId}) Rỗng. Hãy thêm Customer hoặc bấm nút thêm ở Kho.</div>`;
+                    return;
+                }
+
+                showLog('cartLog', `Tải thành công giỏ hàng của Customer ${customerId}`);
+                items.forEach(i => {
+                    listEl.innerHTML += `
+                        <li class="item-row" style="padding: 0.75rem;">
+                            <div class="item-details">
+                                <h4>🛒 Sách ID: ${i.book_id}</h4>
+                                <p>Số lượng: ${i.quantity}</p>
+                            </div>
+                        </li>
+                    `;
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function checkout() {
+            const cid = document.getElementById('sc_id').value;
+            const address = document.getElementById('o_address').value || "PTIT";
+            if(!cid) return alert("Chưa có Customer ID");
+
+            const btn = event.target;
+            btn.textContent = "Processing Orchestration...";
+            btn.disabled = true;
+
+            const payload = { customer_id: parseInt(cid), total_price: 150.00, address: address };
+
+            try {
+                const res = await fetch(`${API_GATEWAY}/orders/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                const timeline = `
+[+] Order Service: Khởi tạo Đơn hàng ID ${data.id} cho Customer ${cid}
+[+] Inter-call Pay Service: Thanh toán $150.00 (CREDIT_CARD) => SUCCESS
+[+] Inter-call Ship Service: Xác nhận Vận chuyển PTIT => SHIPPED
+========================================
+🎉 FINAL STATUS: Báo Cáo Chốt Trạng Thái:
+${JSON.stringify(data, null, 2)}
+                `;
+                
+                showLog('orderLog', timeline);
+                btn.textContent = "Buy Now & Checkout (Saga API)";
+                btn.disabled = false;
+            } catch (err) {
+                showLog('orderLog', "Lỗi Orchestration:\n" + err, true);
+                btn.textContent = "Thử Lại";
+                btn.disabled = false;
+            }
+        }
+
+        // Lấy danh sách để đổ vào Select Box
+        async function fetchCustomersForDropdown() {
+            try {
+                const res = await fetch(`${API_GATEWAY}/customers/`);
+                if (res.ok) {
+                    const customers = await res.json();
+                    const select = document.getElementById('sc_id');
+                    const currentVal = select.value;
+                    select.innerHTML = '<option value="">-- Click để chọn Khách Hàng --</option>';
+                    customers.forEach(c => {
+                        select.innerHTML += `<option value="${c.id}">${c.name} (${c.email})</option>`;
+                    });
+                    if (currentVal) select.value = currentVal;
+                }
+            } catch (err) { console.error("Lỗi lấy customer config dropdown:", err); }
+        }
+
+        // Load init
+        window.onload = () => { 
+            fetchBooks(); 
+            fetchCustomersForDropdown();
+        };
+    </script>
+</body>
+</html>

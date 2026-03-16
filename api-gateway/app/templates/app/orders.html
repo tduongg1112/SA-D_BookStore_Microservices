@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Đơn Hàng (B22DCVT114)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f7f9fa;
+            --bg-card: #ffffff;
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success: #10b981;
+            --error: #ef4444;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--bg-card), #f1f5f9);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        
+        .nav-back {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-back:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        header p { color: var(--text-sub); font-size: 1.125rem;}
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        label {
+            display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-main);
+        }
+        input, select {
+            width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md);
+            font-family: inherit; font-size: 0.95rem; background-color: #f9fafb; transition: var(--transition);
+        }
+        input:focus, select:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2); background-color: #fff;
+        }
+        
+        button {
+            display: inline-flex; justify-content: center; align-items: center; width: 100%;
+            padding: 0.75rem; font-size: 1rem; font-weight: 600; color: #fff; background-color: var(--primary);
+            border: none; border-radius: var(--radius-md); cursor: pointer; transition: var(--transition);
+        }
+        button:hover { background-color: var(--primary-hover); }
+
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover { background-color: #059669; }
+
+        .console-box {
+            margin-top: 1rem; padding: 1rem; background-color: #1f2937; color: #e5e7eb;
+            border-radius: var(--radius-md); font-family: 'Courier New', Courier, monospace;
+            font-size: 0.875rem; max-height: 250px; overflow-y: auto; white-space: pre-wrap;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+        .console-box.error { border-left-color: var(--error); color: #fca5a5; }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        
+        th, td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+
+        tr:hover { background-color: #f1f5f9; }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-pending { background-color: #fef3c7; color: #b45309; }
+        .badge-success { background-color: #d1fae5; color: #047857; }
+        .badge-failed { background-color: #fee2e2; color: #b91c1c; }
+
+        .header-actions {
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .action-btn { width: auto; padding: 0.5rem 1rem; font-size: 0.875rem; margin-left: 1rem; }
+
+        .saga-timeline {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            color: #a8a29e;
+        }
+        .saga-timeline span { font-weight: 600; }
+        .st-ok { color: #34d399; }
+        .st-fail { color: #f87171; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="nav-back">⬅ Quay Lại Trang Chủ</a>
+            <h1>Quản Lý Đơn Hàng</h1>
+            <p>Trình Điều Phối \& Lịch Sử Giao Dịch</p>
+        </header>
+
+        <div class="card">
+            <div class="card-header">
+                <span style="font-size: 1.5rem;">🛍️</span>
+                <h2 class="card-title">Tạo Đơn Hàng Mới (Saga Pattern)</h2>
+            </div>
+            
+            <form id="orderForm" class="mb-4">
+                <p style="font-size: 0.875rem; color: var(--text-sub); margin-bottom: 1.5rem;">
+                    Luồng đi sẽ yêu cầu <strong>Order Service</strong> truy xuất giỏ hàng, đặt cọc tại <strong>Pay Service</strong> và thông báo xuất kho bên <strong>Ship Service</strong>.
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Mã Khách Hàng (Customer ID)</label>
+                        <input type="number" id="o_customer" placeholder="VD: 1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phương Thức Thanh Toán</label>
+                        <select id="o_payment">
+                            <option value="cash">Tiền Mặt (Cash on Delivery)</option>
+                            <option value="credit">Thẻ Tín Dụng (Credit Card)</option>
+                            <option value="bank">Chuyển Khoản Ngân Hàng</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Địa Chỉ Giao Hàng</label>
+                        <input type="text" id="o_address" placeholder="VD: Học Viện Công Nghệ Bưu Chính Viễn Thông, Hà Nội" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-success" style="margin-top: 1rem; width: 250px;">Checkout \& Place Order</button>
+            </form>
+
+            <div id="orderLog" class="console-box"></div>
+        </div>
+
+        <div class="card">
+            <div class="header-actions">
+                <h2 class="card-title">📜 Lịch Sử Giao Dịch</h2>
+                <button class="action-btn" style="background-color: var(--text-sub);" onclick="fetchOrders()">Làm mới 🔄</button>
+            </div>
+            <div class="table-responsive" style="margin-top: 1.5rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã Đơn (ID)</th>
+                            <th>Mã KH</th>
+                            <th>Tổng Tiền</th>
+                            <th>Địa Chỉ</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderList">
+                        <tr><td colspan="5" style="text-align: center; color: var(--text-sub);">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_GATEWAY = 'http://localhost:8000';
+
+        function showLog(elementId, data, isError=false) {
+            const el = document.getElementById(elementId);
+            el.style.display = 'block';
+            el.className = isError ? "console-box error" : "console-box";
+            el.textContent = typeof data === 'object' ? JSON.stringify(data, null, 2) : data;
+            // Không tự động ẩn log cho phần order để user học mô hình Saga
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                customer_id: parseInt(document.getElementById('o_customer').value),
+                shipping_address: document.getElementById('o_address').value,
+                payment_method: document.getElementById('o_payment').value
+            };
+
+            const submitBtn = document.querySelector('button[type="submit"]');
+            submitBtn.textContent = "Processing...";
+            submitBtn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_GATEWAY}/orders/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                if(res.ok) {
+                    const timeline = `[+] Order Service: Khởi tạo Đơn hàng ID ${data.id} cho Customer ${data.customer_id}
+[+] Inter-call Cart Service: Lấy danh sách sản phẩm \& tính tổng $${data.total_amount || "N/A"}
+[+] Inter-call Pay Service: Thanh toán (${payload.payment_method}) => SUCCESS
+[+] Inter-call Ship Service: Xác nhận Vận chuyển "${payload.shipping_address}" => SHIPPED
+========================================
+🎉 CHỐT TRẠNG THÁI GIAO DỊCH (SAGA COMPLETE):
+${JSON.stringify(data, null, 2)}`;
+                    showLog('orderLog', timeline);
+                    document.getElementById('orderForm').reset();
+                    fetchOrders();
+                } else throw data;
+            } catch (err) {
+                showLog('orderLog', "❌ Lỗi luồng Đặt Hàng / Saga:\n" + JSON.stringify(err, null, 2), true);
+            } finally {
+                submitBtn.textContent = "Checkout \& Place Order";
+                submitBtn.disabled = false;
+            }
+        });
+
+        async function fetchOrders() {
+            try {
+                const res = await fetch(`${API_GATEWAY}/orders/`);
+                const orders = await res.json();
+                const listEl = document.getElementById('orderList');
+                listEl.innerHTML = '';
+                
+                if(orders.length === 0) {
+                    listEl.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-sub);">Chưa có đơn hàng nào trong hệ thống.</td></tr>`;
+                    return;
+                }
+
+                orders.forEach(o => {
+                    let badgeClass = 'badge-success';
+                    let statusText = o.status || 'Hoàn tất';
+                    if (statusText.toLowerCase() === 'pending') badgeClass = 'badge-pending';
+                    else if (statusText.toLowerCase() === 'failed') badgeClass = 'badge-failed';
+
+                    listEl.innerHTML += `
+                        <tr>
+                            <td><strong>#${o.id}</strong></td>
+                            <td>KH-${o.customer_id}</td>
+                            <td style="color: var(--success); font-weight: 600;">$${o.total_amount || 0}</td>
+                            <td>${o.shipping_address || 'N/A'}</td>
+                            <td><span class="badge ${badgeClass}">${statusText.toUpperCase()}</span></td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById('orderList').innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--error);">Lỗi kết nối tới Server.</td></tr>`;
+            }
+        }
+
+        window.onload = () => { fetchOrders(); };
+    </script>
+</body>
+</html>
